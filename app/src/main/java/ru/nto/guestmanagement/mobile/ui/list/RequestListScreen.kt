@@ -30,8 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -264,11 +267,17 @@ private fun RequestCard(index: Int, item: RequestSummary, onOpen: (Long) -> Unit
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .testTag(TestIds.requestsPos(index))
+            // Оставляем семантику потомков раздельной: тесты ищут вложенные request_name/date/time/status.
+            // Отдельный pointerInput обеспечивает реальный tap, не включая mergeDescendants как у clickable.
             .semantics(mergeDescendants = false) {
+                role = Role.Button
                 onClick(label = "Открыть заявку", action = {
                     onOpen(item.id)
                     true
                 })
+            }
+            .pointerInput(item.id) {
+                detectTapGestures(onTap = { onOpen(item.id) })
             },
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
