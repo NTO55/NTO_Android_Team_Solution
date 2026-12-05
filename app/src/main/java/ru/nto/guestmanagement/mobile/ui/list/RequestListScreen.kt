@@ -69,7 +69,13 @@ class RequestListViewModel(private val container: AppContainer) : ViewModel() {
     private var filterEpoch = 0
 
     fun selectFilter(status: RequestStatus?, onSessionExpired: () -> Unit) {
-        if (selectedFilter == status) return
+        // Повторное нажатие активного фильтра работает как повторная загрузка,
+        // например после первоначальной сетевой ошибки.
+        if (selectedFilter == status) {
+            refresh(onSessionExpired)
+            return
+        }
+
         selectedFilter = status
         filterEpoch++
         refreshGate.cancel()
