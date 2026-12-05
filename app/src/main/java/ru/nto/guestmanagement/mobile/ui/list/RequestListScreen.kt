@@ -31,16 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -282,18 +275,12 @@ private fun StatusFilterChip(
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
-            .semantics(mergeDescendants = true) {
-                testTag = tag
-                role = Role.RadioButton
-                this.selected = selected
-                onClick(label = label, action = {
-                    onClick()
-                    true
-                })
-            }
-            .pointerInput(tag) {
-                detectTapGestures(onTap = { onClick() })
-            },
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .testTag(tag),
         shape = RoundedCornerShape(8.dp),
         color = if (selected) colors.secondaryContainer else colors.surface,
         contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
