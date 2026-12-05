@@ -59,8 +59,10 @@ class RequestDetailsViewModel(
         private set
 
     private val refreshGate = RefreshGate()
+    private var refreshEpoch = 0
 
     fun refresh(onSessionExpired: () -> Unit) {
+        val epoch = refreshEpoch
         refreshGate.launch(viewModelScope) {
             loading = true
             try {
@@ -92,7 +94,7 @@ class RequestDetailsViewModel(
                     }
                 }
             } finally {
-                loading = false
+                if (epoch == refreshEpoch) loading = false
             }
         }
     }
@@ -121,7 +123,9 @@ class RequestDetailsViewModel(
                     }
                     is ApiResult.Conflict -> {
                         cancelError = "Заявка уже рассмотрена"
+                        refreshEpoch++
                         refreshGate.cancel()
+                        loading = false
                         refresh(onSessionExpired)
                     }
                     ApiResult.Network -> cancelError = "Не удалось отменить заявку: нет связи"
