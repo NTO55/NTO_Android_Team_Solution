@@ -17,7 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Surface
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,15 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -238,74 +234,35 @@ private fun FilterRow(selected: RequestStatus?, onSelect: (RequestStatus?) -> Un
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        StatusFilterChip(
-            label = stringResource(R.string.filter_all),
-            tag = TestIds.REQUESTS_FILTER_ALL,
+        FilterChip(
             selected = selected == null,
             onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.filter_all)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_ALL),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_pending),
-            tag = TestIds.REQUESTS_FILTER_PENDING,
+        FilterChip(
             selected = selected == RequestStatus.PENDING,
             onClick = { onSelect(RequestStatus.PENDING) },
+            label = { Text(stringResource(R.string.filter_pending)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_PENDING),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_approved),
-            tag = TestIds.REQUESTS_FILTER_APPROVED,
+        FilterChip(
             selected = selected == RequestStatus.APPROVED,
             onClick = { onSelect(RequestStatus.APPROVED) },
+            label = { Text(stringResource(R.string.filter_approved)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_APPROVED),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_rejected),
-            tag = TestIds.REQUESTS_FILTER_REJECTED,
+        FilterChip(
             selected = selected == RequestStatus.REJECTED,
             onClick = { onSelect(RequestStatus.REJECTED) },
+            label = { Text(stringResource(R.string.filter_rejected)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_REJECTED),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_cancelled),
-            tag = TestIds.REQUESTS_FILTER_CANCELLED,
+        FilterChip(
             selected = selected == RequestStatus.CANCELLED,
             onClick = { onSelect(RequestStatus.CANCELLED) },
-        )
-    }
-}
-
-/**
- * Фильтр с одним семантическим узлом для тега, выбранного состояния и действия.
- * Так автотест может нажать именно на тег, а не на вложенный Text.
- */
-@Composable
-private fun StatusFilterChip(
-    label: String,
-    tag: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .semantics(mergeDescendants = true) {
-                testTag = tag
-                role = Role.RadioButton
-                this.selected = selected
-                onClick(label = label, action = {
-                    onClick()
-                    true
-                })
-            }
-            .pointerInput(tag) {
-                detectTapGestures(onTap = { onClick() })
-            },
-        shape = RoundedCornerShape(8.dp),
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
-        border = if (selected) null else BorderStroke(1.dp, colors.outline),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            label = { Text(stringResource(R.string.filter_cancelled)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_CANCELLED),
         )
     }
 }
