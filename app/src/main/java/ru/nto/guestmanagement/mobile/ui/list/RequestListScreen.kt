@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,7 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Surface
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,16 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -77,6 +74,10 @@ class RequestListViewModel(private val container: AppContainer) : ViewModel() {
         // Повторное нажатие активного фильтра работает как повторная загрузка,
         // например после первоначальной сетевой ошибки.
         if (selectedFilter == status) {
+            // Явное повторное нажатие активного фильтра — новая попытка GET,
+            // в том числе если первый запрос этого же фильтра ещё выполняется.
+            refreshGate.cancel()
+            loading = false
             refresh(onSessionExpired)
             return
         }
@@ -234,68 +235,39 @@ fun RequestListScreen(
 @Composable
 private fun FilterRow(selected: RequestStatus?, onSelect: (RequestStatus?) -> Unit) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        StatusFilterChip(
-            label = stringResource(R.string.filter_all),
-            tag = TestIds.REQUESTS_FILTER_ALL,
+        FilterChip(
             selected = selected == null,
             onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.filter_all)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_ALL),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_pending),
-            tag = TestIds.REQUESTS_FILTER_PENDING,
+        FilterChip(
             selected = selected == RequestStatus.PENDING,
             onClick = { onSelect(RequestStatus.PENDING) },
+            label = { Text(stringResource(R.string.filter_pending)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_PENDING),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_approved),
-            tag = TestIds.REQUESTS_FILTER_APPROVED,
+        FilterChip(
             selected = selected == RequestStatus.APPROVED,
             onClick = { onSelect(RequestStatus.APPROVED) },
+            label = { Text(stringResource(R.string.filter_approved)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_APPROVED),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_rejected),
-            tag = TestIds.REQUESTS_FILTER_REJECTED,
+        FilterChip(
             selected = selected == RequestStatus.REJECTED,
             onClick = { onSelect(RequestStatus.REJECTED) },
+            label = { Text(stringResource(R.string.filter_rejected)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_REJECTED),
         )
-        StatusFilterChip(
-            label = stringResource(R.string.filter_cancelled),
-            tag = TestIds.REQUESTS_FILTER_CANCELLED,
+        FilterChip(
             selected = selected == RequestStatus.CANCELLED,
             onClick = { onSelect(RequestStatus.CANCELLED) },
-        )
-    }
-}
-
-@Composable
-private fun StatusFilterChip(
-    label: String,
-    tag: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .selectable(
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = onClick,
-            )
-            .testTag(tag),
-        shape = RoundedCornerShape(8.dp),
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
-        border = if (selected) null else BorderStroke(1.dp, colors.outline),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            label = { Text(stringResource(R.string.filter_cancelled)) },
+            modifier = Modifier.testTag(TestIds.REQUESTS_FILTER_CANCELLED),
         )
     }
 }
