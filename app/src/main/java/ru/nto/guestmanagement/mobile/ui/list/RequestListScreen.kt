@@ -76,6 +76,7 @@ class RequestListViewModel(private val container: AppContainer) : ViewModel() {
         if (selectedFilter == status) {
             // Явное повторное нажатие активного фильтра — новая попытка GET,
             // в том числе если первый запрос этого же фильтра ещё выполняется.
+            filterEpoch++
             refreshGate.cancel()
             loading = false
             refresh(onSessionExpired)
