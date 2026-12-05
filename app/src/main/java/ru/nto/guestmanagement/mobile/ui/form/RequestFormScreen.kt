@@ -270,7 +270,7 @@ fun RequestFormScreen(
                         val body = CreateRequestBody(
                             fullName = fullName.trim(),
                             phone = phone.trim(),
-                            organization = organization.trim().ifEmpty { null },
+                            organization = organization.trim().takeIf { it.isNotEmpty() },
                             purpose = purpose.trim(),
                             validFrom = from.toApi(),
                             validTo = to.toApi(),
